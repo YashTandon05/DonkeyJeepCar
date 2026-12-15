@@ -256,7 +256,7 @@ def get_latest_depth():
         return _latest_depth
 
 
-def _start_camera_web_stack(config):
+def _start_camera_web_stack(config, motor_ports):
     frame_queue = queue.Queue(maxsize=1)
     ai_queue    = queue.Queue(maxsize=1)
     rear_queue  = queue.Queue(maxsize=1)
@@ -343,6 +343,7 @@ def _start_camera_web_stack(config):
         frame_queue,
         rear_queue if rear_active else None,
         detector=detector,
+        motor_ports=motor_ports,
     )
     web_server.start()
 
@@ -352,13 +353,13 @@ def _start_camera_web_stack(config):
     return web_server, frame_queue, ai_queue, rear_queue
 
 
-def _run_web_only(config, reason: str) -> int:
+def _run_web_only(config, reason: str, motor_ports) -> int:
     if not config.ENABLE_WEB_SERVER:
         raise RuntimeError(reason)
 
     print(f"[web-only] {reason}")
     print("[web-only] Starting camera, web server, and YOLO only.")
-    _start_camera_web_stack(config)
+    _start_camera_web_stack(config, motor_ports)
     print("[web-only] No joystick/VESC control is active. Press Ctrl+C to stop.")
 
     try:
@@ -376,6 +377,7 @@ def _run_web_only(config, reason: str) -> int:
 
 def drive(config) -> int:
     args = parse_args(config)
+    motor_ports = (args.steering_port, args.drive_port)
 
     if args.list_ports:
         list_serial_ports()
@@ -398,7 +400,7 @@ def drive(config) -> int:
         else:
             joystick = F710DirectInput(explicit_id)
     except RuntimeError as exc:
-        return _run_web_only(config, str(exc))
+        return _run_web_only(config, str(exc), motor_ports)
 
     print(f"Using joystick {joystick.joystick_id}: {joystick.name}")
 
@@ -411,7 +413,7 @@ def drive(config) -> int:
     ai_queue     = None      # JPEG bytes → AI frame decoder
 
     if config.ENABLE_WEB_SERVER:
-        web_server, frame_queue, ai_queue, rear_queue = _start_camera_web_stack(config)
+        web_server, frame_queue, ai_queue, rear_queue = _start_camera_web_stack(config, motor_ports)
     # ------------------------------------------------------------------
     # Lazy-load AI pilot (only if model file exists)
     # ------------------------------------------------------------------

@@ -14,6 +14,7 @@ rear_queue   → rear camera JPEG bytes
 """
 
 from flask import Flask, render_template, Response, request, jsonify
+import os
 import threading
 import queue
 import logging
@@ -33,6 +34,7 @@ class JeepBotWebServer:
         frame_queue: queue.Queue,
         rear_queue: "queue.Queue | None" = None,
         detector=None,
+        motor_ports=(),
     ):
         """
         Args:
@@ -40,6 +42,7 @@ class JeepBotWebServer:
             frame_queue : Queue of JPEG bytes for the /video stream
             rear_queue  : Optional queue of rear-camera JPEG bytes
             detector    : Optional YOLO detector with a snapshot() method
+            motor_ports : Serial ports reserved by the active drive configuration
         """
         self.config      = config
         self.frame_queue = frame_queue
@@ -50,6 +53,34 @@ class JeepBotWebServer:
         self.mode        = config.DEFAULT_DRIVE_MODE
 
         self.setup_routes()
+        self._mount_planner(motor_ports)
+
+    def _mount_planner(self, motor_ports):
+        # The planner is optional for an existing camera/controller installation.
+        try:
+            from navigation import blueprint
+            from navigation.gps import Receiver, listen
+
+            port = getattr(self.config, "NAV_GPS_PORT", None)
+            receiver = None
+            if port:
+                def port_id(name):
+                    if os.name == "nt":
+                        name = name.removeprefix("\\\\.\\")
+                    return os.path.normcase(os.path.realpath(name))
+
+                reserved = (
+                    getattr(self.config, "DEFAULT_STEERING_PORT", None),
+                    getattr(self.config, "DEFAULT_DRIVE_PORT", None),
+                    *motor_ports,
+                )
+                if any(port_id(port) == port_id(motor) for motor in reserved if motor):
+                    raise ValueError("Use a separate GPS serial port")
+                receiver = Receiver(protocol=self.config.NAV_GPS_PROTOCOL)
+                listen(receiver, port, self.config.NAV_GPS_BAUD, threading.Event())
+            self.app.register_blueprint(blueprint(receiver))
+        except (ImportError, ValueError) as error:
+            logging.getLogger(__name__).warning("Campus planner disabled: %s", error)
 
     def setup_routes(self):
         @self.app.route("/")
@@ -57,6 +88,7 @@ class JeepBotWebServer:
             return render_template(
                 "index.html",
                 mode=self.get_mode(),
+                planner_enabled="nav" in self.app.blueprints,
                 rear_enabled=self.rear_queue is not None,
                 yolo_enabled=self.detector is not None,
             )

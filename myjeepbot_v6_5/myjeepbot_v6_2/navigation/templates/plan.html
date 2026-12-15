@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Campus routes · JeepBot</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('nav.static', filename='vendor/leaflet.css') }}">
+  <link rel="stylesheet" href="{{ url_for('nav.static', filename='plan.css') }}">
+  <script defer src="{{ url_for('nav.static', filename='vendor/leaflet.js') }}"></script>
+  <script defer src="{{ url_for('nav.static', filename='plan.js') }}"></script>
+</head>
+<body data-source="{{ source }}">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-jeep" viewBox="0 0 32 32"><path d="m5 14 3-8h16l3 8M8 22v4H4V15l3-2h18l3 2v11h-4v-4ZM2 11h3m22 0h3M12 16v3m4-3v3m4-3v3"/><circle cx="8" cy="17.5" r="1.2"/><circle cx="24" cy="17.5" r="1.2"/></symbol>
+    <symbol id="i-radio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4m8.4 0a6 6 0 0 0 0-8.4M5 5a10 10 0 0 0 0 14m14 0a10 10 0 0 0 0-14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><path d="M3 21h18M5 21V4h10v17m0-11h4v11M9 8h2m-2 4h2m-2 4h2"/></symbol>
+    <symbol id="i-walk" viewBox="0 0 24 24"><path d="m3 7 6-3 6 3 6-3v13l-6 3-6-3-6 3zM9 4v13m6-10v13"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.4"/><circle cx="19" cy="18" r="2.4"/><path d="M8 6h9a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h9"/></symbol>
+  </svg>
+  <header>
+    <div class="brand"><span><svg><use href="#i-jeep"/></svg></span>JeepBot</div>
+    <span class="campus">UC San Diego</span>
+    <div class="badge"><svg><use href="#i-route"/></svg>Preview only</div>
+  </header>
+  <main>
+    <aside>
+      <div class="form">
+        <h1>Route planner</h1>
+        <div class="position">
+          <svg><use href="#i-radio"/></svg>
+          <div><span class="eyebrow">{{ 'Sample position' if source == 'sample' else 'Jeep position' }}</span>
+            <strong id="fix">Connecting…</strong></div>
+          {% if source == "offline" %}<a href="{{ url_for('nav.dashboard', demo=1) }}">Explore sample</a>
+          {% elif source == "sample" %}<a href="{{ url_for('nav.dashboard') }}">Exit sample</a>{% endif %}
+        </div>
+        <div id="telemetry" class="telemetry"></div>
+        <label for="destination">Destination</label>
+        <div class="input">
+          <svg><use href="#i-search"/></svg>
+          <input id="destination" type="search" placeholder="Search or tap the map" autocomplete="off" aria-controls="places">
+          <button id="clear" aria-label="Clear route" title="Clear route" hidden><svg><use href="#i-close"/></svg></button>
+        </div>
+        <label class="toggle"><input type="checkbox" id="avoid"><span></span>Avoid crossings</label>
+        <div id="summary" aria-live="polite" hidden>
+          <strong id="result"></strong><span id="detail"></span>
+          <button id="replan" hidden>Replan</button>
+        </div>
+      </div>
+      <div class="list-title"><h2 id="places-title">Choose a destination</h2><span id="count"></span></div>
+      <div id="places"></div>
+      <footer>Unverified paths · No drive commands</footer>
+    </aside>
+    <section class="mapframe" aria-label="Campus path map">
+      <div id="map"></div>
+      <div class="tools">
+        <button id="fit" title="Show route or campus" aria-label="Show route or campus"><svg><use href="#i-fit"/></svg></button>
+        <button id="locate" title="Center on Jeep" aria-label="Center on Jeep" disabled><svg><use href="#i-target"/></svg></button>
+        <button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button>
+      </div>
+      <div class="mapnote" id="hint" role="status">Loading campus paths…</div>
+    </section>
+  </main>
+</body>
+</html>

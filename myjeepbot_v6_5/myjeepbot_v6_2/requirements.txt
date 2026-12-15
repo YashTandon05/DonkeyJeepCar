@@ -1,7 +1,6 @@
 # JeepBot requirements
 pygame
-pyserial
-flask
+-r requirements_navigation.txt
 opencv-python
 depthai
 

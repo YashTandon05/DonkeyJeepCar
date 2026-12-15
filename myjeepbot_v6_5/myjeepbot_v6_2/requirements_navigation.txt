@@ -1,0 +1,6 @@
+# Standalone read-only campus dashboard (Python 3.10+)
+Flask>=2.2,<4
+networkx>=3,<4
+pyserial>=3.5,<4
+pynmea2>=1.19,<2
+# Binary Point One receivers additionally need fusion-engine-client.

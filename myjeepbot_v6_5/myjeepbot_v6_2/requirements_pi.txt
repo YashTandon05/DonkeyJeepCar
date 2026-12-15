@@ -3,8 +3,7 @@
 # pip install -r requirements_pi.txt
 # ================================================
 pygame
-pyserial
-flask
+-r requirements_navigation.txt
 numpy
 opencv-python
 depthai

@@ -14,6 +14,7 @@
     }
 
     h1 { font-size: 22px; margin-bottom: 12px; color: #fff; }
+    .planner { display: inline-block; margin-bottom: 16px; color: #8dcfff; }
 
     /* Mode display */
     .mode-label {
@@ -157,6 +158,9 @@
 <body>
 
   <h1>🚙 JeepBot Controller</h1>
+  {% if planner_enabled %}
+    <a class="planner" href="{{ url_for('nav.dashboard') }}" target="_blank" rel="noopener">Plan a campus route ↗</a>
+  {% endif %}
 
   <div class="mode-label">Current Mode</div>
   <div class="mode-value" id="mode-display">{{ mode }}</div>

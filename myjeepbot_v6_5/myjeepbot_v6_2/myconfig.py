@@ -57,6 +57,10 @@ ENABLE_WEB_SERVER            = True
 WEB_HOST                     = "0.0.0.0"
 WEB_PORT                     = 8887
 WEB_PORT_REAR = 8888
+# Only open a dedicated GPS device explicitly selected by the operator.
+NAV_GPS_PORT = None  # e.g. "/dev/serial/by-id/..." or "COM7"
+NAV_GPS_BAUD = 115200
+NAV_GPS_PROTOCOL = "nmea"  # or "fusion" with fusion-engine-client installed
 # Drive modes: manual | record | auto_steering | full_drive
 DEFAULT_DRIVE_MODE           = "manual"
 
