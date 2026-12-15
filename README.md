@@ -3,7 +3,7 @@ Current running directory where all proof of concept, and demo changes were adde
 
 ## UC San Diego route planner
 
-The [dashboard guide](docs/dashboard.md) covers the live Point One GPS setup and offline route previews. Try a labeled sample without connecting the Jeep.
+The [dashboard guide](docs/dashboard.md) covers the live Point One GPS setup and offline route previews. Try a route from Ridge Walk without connecting the Jeep.
 
 ```sh
 cd myjeepbot_v6_5/myjeepbot_v6_2
@@ -11,4 +11,4 @@ python -m pip install -r requirements_navigation.txt
 python -m navigation --demo
 ```
 
-Open [the dashboard](http://127.0.0.1:8890/). The standalone planner has no drive controls. The paths are unverified.
+Open [the dashboard](http://127.0.0.1:8890/). The planner cannot send drive commands. The paths are unverified.

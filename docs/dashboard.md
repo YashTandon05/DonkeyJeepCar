@@ -14,11 +14,13 @@ python -m pip install -r requirements_navigation.txt
 python -m navigation --demo
 ```
 
-Open [the local dashboard](http://127.0.0.1:8890/). The sample starts on Ridge Walk and previews a path to Geisel Library. Try the following checks.
+Open [the local dashboard](http://127.0.0.1:8890/). The map starts at a fixed point on Ridge Walk with a route to Geisel Library. **GPS offline** distinguishes this start from a live Jeep position. Select the GPS status in the header to view position details.
 
-1. Search for Library Walk or select a landmark on the map. You can also tap a path to drop a pin. The blue line shows the shortest connected candidate, measured along the path. The yellow pin marks the resolved endpoint. A separate dot marks a requested pin more than a metre away.
-2. Check the yellow crossing markers. Enable **Avoid crossings** to remove flagged segments. This can disconnect a destination. A failed preview removes the old line.
-3. Use **Exit sample** to return to the map with no receiver. Without `--demo` or `--gps-port`, this is the default. A configured live receiver always disables the sample, even on disconnect.
+1. Select the destination name to search for another place, or choose a landmark on the map. Escape cancels a search. Tap a path to drop a pin, or focus the map, pan with the arrow keys and press Enter. The blue line follows the shortest connected candidate path. The yellow pin marks the endpoint. A separate dot marks a requested pin more than a metre away.
+2. Select the road crossing count to inspect the yellow markers. Open **Options** and check **Avoid road crossings** to remove flagged segments. This can disconnect a destination. A failed search for a route removes the old line.
+3. Choose **Use GPS** to return to the Jeep’s location. With no receiver configured, **Use Ridge Walk** switches to the fixed start. Changing the start preserves the selected destination and crossing preference. A configured live receiver always disables the fixed start, even on disconnect.
+
+**Start autonomous drive** appears after selecting a destination. The button is disabled in every state and has no connection to the controller.
 
 ## Connect the Point One receiver
 

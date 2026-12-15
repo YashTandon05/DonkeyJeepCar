@@ -12,7 +12,7 @@ def main() -> None:
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8890)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--demo", action="store_true", help="Start with a labeled sample position.")
+    mode.add_argument("--demo", action="store_true", help="Use a fixed start at Ridge Walk.")
     mode.add_argument("--gps-port", help="Receiver serial device such as COM7 or /dev/ttyUSB0")
     mode.add_argument("--list-ports", action="store_true")
     parser.add_argument("--baud", type=int, default=115200)
